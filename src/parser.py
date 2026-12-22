@@ -37,12 +37,16 @@ def evaluate_value(
         return [
             evaluate_value(item, constants)
             for item in node.children
+            if item is not None
         ]
 
     if node.data == "struct":
         result = {}
 
         for pair in node.children:
+            if pair is None:
+                continue
+
             name = str(pair.children[0])
             result[name] = evaluate_value(
                 pair.children[1], constants
