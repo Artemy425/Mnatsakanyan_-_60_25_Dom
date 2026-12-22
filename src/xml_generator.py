@@ -1,42 +1,70 @@
+
 import xml.etree.ElementTree as ET
 
-from .parser import NumberValue
+from .parser import ConfigValue, NumberValue
 
 
-def append_value(parent, value, tag="item", name=None):
+def create_element(
+    parent: ET.Element,
+    tag: str,
+    name: str | None
+) -> ET.Element:
+    """Создаёт XML-элемент с необязательным именем."""
 
     attributes = {}
 
     if name is not None:
         attributes["name"] = name
 
+    return ET.SubElement(parent, tag, attributes)
+
+
+def append_list(
+    parent: ET.Element,
+    value: list[ConfigValue],
+    name: str | None
+) -> None:
+    """Добавляет массив и рекурсивно записывает его элементы."""
+
+    element = create_element(parent, "list", name)
+
+    for item in value:
+        append_value(element, item)
+
+
+def append_struct(
+    parent: ET.Element,
+    value: dict[str, ConfigValue],
+    name: str | None
+) -> None:
+    """Добавляет структуру и записывает её поля."""
+
+    element = create_element(parent, "struct", name)
+
+    for key, item in value.items():
+        append_value(element, item, name=key)
+
+
+def append_value(
+    parent: ET.Element,
+    value: ConfigValue,
+    name: str | None = None
+) -> None:
+    """Преобразует значение конфигурации в XML-элемент."""
+
     if isinstance(value, NumberValue):
-        element = ET.SubElement(
-            parent, "number", attributes
-        )
+        element = create_element(parent, "number", name)
         element.text = value.value
 
     elif isinstance(value, str):
-        element = ET.SubElement(
-            parent, "string", attributes
-        )
+        element = create_element(parent, "string", name)
         element.text = value
 
     elif isinstance(value, list):
-        element = ET.SubElement(
-            parent, "list", attributes
-        )
-
-        for item in value:
-            append_value(element, item)
+        append_list(parent, value, name)
 
     elif isinstance(value, dict):
-        element = ET.SubElement(
-            parent, "struct", attributes
-        )
-
-        for key, item in value.items():
-            append_value(element, item, name=key)
+        append_struct(parent, value, name)
 
     else:
         raise TypeError(
@@ -44,7 +72,8 @@ def append_value(parent, value, tag="item", name=None):
         )
 
 
-def generate_xml(values: list) -> str:
+def generate_xml(values: list[ConfigValue]) -> str:
+    """Генерирует XML-документ из списка значений конфигурации."""
 
     root = ET.Element("configuration")
 
