@@ -1,0 +1,35 @@
+start: statement*
+
+?statement: define_stmt
+          | value
+
+define_stmt: "(" "define" NAME value ")"
+
+?value: NUMBER       -> number
+      | STRING       -> string
+      | list
+      | struct
+      | const_ref
+
+list: "list" "(" [value ("," value)*] ")"
+
+struct: "struct" "{" [pair ("," pair)*] "}"
+
+pair: NAME "=" value
+
+const_ref: "|" NAME "|"
+
+NAME: /[_a-zA-Z][_a-zA-Z0-9]*/
+
+NUMBER: /[+-]?\d+\.?\d*[eE][+-]?\d+/
+
+STRING: /'[^'\r\n]*'/
+
+BLOCK_COMMENT.2: /--\[\[[\s\S]*?\]\]/
+
+LINE_COMMENT.1: /"[^\r\n]*/
+
+%import common.WS
+%ignore WS
+%ignore BLOCK_COMMENT
+%ignore LINE_COMMENT

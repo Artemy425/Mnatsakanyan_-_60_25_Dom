@@ -1,0 +1,25 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+
+# Pytest
+.pytest_cache/
+
+# IDE
+.idea/
+
+# Generated XML
+output.xml
+computer.xml
+server.xml
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
