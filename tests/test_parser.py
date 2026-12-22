@@ -143,3 +143,15 @@ def test_comments_between_values():
         NumberValue("1e2"),
         NumberValue("2e2"),
     ]
+def test_line_comment_only_at_line_start():
+    source = '" Это комментарий\n1e2'
+    result = parse_source(source)
+
+    assert result == [NumberValue("1e2")]
+
+
+def test_quote_in_middle_of_line_is_not_comment():
+    source = '1e2 " Это не комментарий'
+
+    with pytest.raises(UnexpectedInput):
+        parse_source(source)

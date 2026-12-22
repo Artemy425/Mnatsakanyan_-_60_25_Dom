@@ -27,7 +27,7 @@ STRING: /'[^'\r\n]*'/
 
 BLOCK_COMMENT.2: /--\[\[[\s\S]*?\]\]/
 
-LINE_COMMENT.1: /"[^\r\n]*/
+LINE_COMMENT.1: /(?<![^\r\n])"[^\r\n]*/
 
 %import common.WS
 %ignore WS
